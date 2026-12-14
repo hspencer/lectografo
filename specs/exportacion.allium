@@ -1,0 +1,65 @@
+-- allium: 3
+-- exportacion.allium
+
+-- Scope: el archivo .lg, la forma en que el grafo de un texto sale de
+-- Lectografo para que otro programa (Vera, en primer lugar) lo lea y lo dibuje.
+--
+-- Includes:
+--   - Que contiene un archivo .lg y que garantiza a quien lo lee
+--
+-- Excludes:
+--   - Como lo muestra o lo guarda el programa que lo lee
+--   - Importar un .lg de vuelta a Lectografo
+--   - Exportar una biblioteca completa (ver multiusuario.allium)
+--
+-- IMPLEMENTADO: src/persistencia/grafo.py: exportar_lg
+-- Ejemplo del JSON: specs/README.md, "El archivo .lg".
+
+use "./transcripcion.allium" as transcripcion
+
+------------------------------------------------------------
+-- Contrato con quien lee el archivo
+------------------------------------------------------------
+
+contract FormatoLg {
+    exportar: (texto: transcripcion/Transcripcion) -> String
+
+    @invariant SeIdentificaPorDentro
+        -- El archivo declara formato "lectografo" y un numero de version. La
+        -- extension .lg la usan tambien otros programas: no basta para
+        -- reconocerlo.
+
+    @invariant VersionSubeSiRompe
+        -- Agregar un campo no cambia la version; quien lee ignora los campos
+        -- que no conoce. Quitar, renombrar o reinterpretar un campo la sube.
+
+    @invariant EsElGrafoVigente
+        -- Se exporta lo que se ve en el mapa: con las ediciones, las fusiones
+        -- y lo agregado a mano aplicados, y sin los conceptos ni relaciones
+        -- ocultos.
+
+    @invariant ReferenciasCompletas
+        -- Toda relacion y todo bucle nombran solo conceptos presentes en el
+        -- mismo archivo. Un bucle que incluye un concepto oculto se omite
+        -- entero, porque sin el ya no es el mismo bucle.
+
+    @invariant DistingueManoDeMaquina
+        -- Cada concepto y cada relacion dice si se agrego a mano (manual) o lo
+        -- propuso el LLM. Que alguien haya editado despues una propuesta del
+        -- LLM no la vuelve manual.
+
+    @invariant GlosasConAutoria
+        -- Las glosas de cada concepto viajan con el nombre de quien las
+        -- escribio, si consta, y su fecha. Las de un concepto fusionado siguen
+        -- al canonico. Nunca se exportan identificadores de cuenta ni correos.
+
+    @invariant NoIncluyeElTexto
+        -- Lleva las citas y frases que sostienen el grafo, no el texto fuente
+        -- completo.
+}
+
+------------------------------------------------------------
+-- Preguntas abiertas
+------------------------------------------------------------
+
+open question "¿Deben poder volver a importarse los .lg en Lectografo?"

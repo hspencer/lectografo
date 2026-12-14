@@ -42,6 +42,7 @@ from src.persistencia.grafo import (
     guardar as guardar_grafo,
     cargar as cargar_grafo,
     existe as existe_grafo,
+    exportar_lg,
     ruta_grafo,
 )
 from src.pipeline.grafo import nodos_sueltos, nodos_desconectados, serializar_para_d3
@@ -1107,6 +1108,13 @@ def obtener_grafo(slug: str):
     estado, _ = _cargar_o_crear(slug)
     grafo = materializar_desde_validacion(estado)
     return serializar_para_d3(grafo)
+
+
+@app.get("/api/grafo/{slug}/exportar")
+def exportar_grafo(slug: str):
+    """Grafo en formato .lg (ver specs/exportacion.allium)."""
+    estado, _ = _cargar_o_crear(slug)
+    return exportar_lg(estado)
 
 
 @app.post("/api/grafo/{slug}/simplificar")

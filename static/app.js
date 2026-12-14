@@ -297,7 +297,7 @@ function _menuBiblioteca(e) {
           <button class="menu-acciones-item bib-btn-fusionar" data-slug="${slug}">Fusionar conceptos</button>
           <button class="menu-acciones-item bib-btn-simplificar" data-slug="${slug}">Simplificar grafo</button>
           <button class="menu-acciones-item bib-btn-miniatura" data-slug="${slug}">${ico("refresh-cw")} Regenerar miniatura</button>
-          <button class="menu-acciones-item bib-btn-exportar" data-slug="${slug}">${ico("download")} Exportar grafo</button>
+          <button class="menu-acciones-item bib-btn-exportar" data-slug="${slug}">${ico("download")} Exportar grafo (.lg)</button>
           <button class="menu-acciones-item danger bib-btn-resetear" data-slug="${slug}" data-titulo="${titulo}">${ico("trash-2")} Eliminar grafo</button>`
         : `<button class="menu-acciones-item btn-procesar" data-slug="${slug}">Procesar texto</button>`}
     </div>
@@ -554,9 +554,9 @@ async function eliminarDeMiBiblioteca(slug, titulo) {
 
 async function exportarGrafo(slug) {
   try {
-    const grafo = await apiFetch(`/api/grafo/${encodeURIComponent(slug)}`);
+    const grafo = await apiFetch(`/api/grafo/${encodeURIComponent(slug)}/exportar`);
     const url = URL.createObjectURL(new Blob([JSON.stringify(grafo, null, 2)], { type: "application/json" }));
-    const a = Object.assign(document.createElement("a"), { href: url, download: `${slug}-grafo.json` });
+    const a = Object.assign(document.createElement("a"), { href: url, download: `${slug}.lg` });
     a.click();
     URL.revokeObjectURL(url);
   } catch (error) {

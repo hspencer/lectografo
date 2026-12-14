@@ -5,7 +5,7 @@ El archivo vive en data/grafos/{slug}_grafo.json.
 Implementa PersistenciaGrafo.guardar / PersistenciaGrafo.cargar
 definidos en specs/grafo.allium.
 """
-from datetime import datetime
+from datetime import datetime, timezone
 from pathlib import Path
 
 from src.models.grafo import Bucle, Grafo, Nodo, Relacion
@@ -87,7 +87,7 @@ def materializar_desde_validacion(estado: EstadoValidacion) -> Grafo:
         nodos.append(Nodo(
             id=c.id,
             label=label_efectivo,
-            tipos=[ov.get("tipo", "primitivo")],
+            tipos=[ov.get("tipo", c.tipo.value)],
             descripcion_corta=c.descripcion,
             sinonimos_consolidados=list(c.sinonimos_candidatos),
             contexto_primera_aparicion=c.timestamp_primera_aparicion,
@@ -204,3 +204,71 @@ def materializar_desde_validacion(estado: EstadoValidacion) -> Grafo:
         relaciones=relaciones_unicas,
         bucles=bucles,
     )
+
+
+# ── Exportación .lg ───────────────────────────────────────────────────────────
+
+VERSION_LG = 1
+
+
+def exportar_lg(estado: EstadoValidacion) -> dict:
+    """Contenido de un archivo .lg. El contrato vive en specs/exportacion.allium:
+    cualquier cambio incompatible sube VERSION_LG."""
+    grafo = materializar_desde_validacion(estado)
+    presentes = {n.id for n in grafo.nodos}
+
+    # Una glosa sobre un concepto absorbido por una fusión sigue al canónico.
+    notas: dict[str, list[dict]] = {}
+    for a in estado.anotaciones:
+        destino = _resolver_fusion(a.objeto_anotado, estado.conceptos_fusionados)
+        notas.setdefault(destino, []).append(
+            {"texto": a.nota, "autor": a.autor_nombre, "fecha": a.creada_en.isoformat()})
+
+    manuales = {c["id"] for c in estado.conceptos_investigador}
+    meta = estado.metadatos
+    return {
+        "formato": "lectografo",
+        "version": VERSION_LG,
+        "exportado_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "slug": estado.slug,
+        "titulo": estado.titulo,
+        "fuente": {
+            "titulo": meta.titulo or estado.titulo,
+            "autores": meta.autores,
+            "anio": meta.anio,
+            "editorial": meta.editorial,
+            "url": meta.url,
+        },
+        "conceptos": [{
+            "id": n.id,
+            "label": n.label,
+            "tipo": n.tipos[0],
+            "descripcion": n.descripcion_corta,
+            "cita": n.cita_directa,
+            "ubicacion": n.contexto_primera_aparicion,
+            "sinonimos": n.sinonimos_consolidados,
+            "menciones": n.menciones,
+            "confianza": n.confianza,
+            "manual": n.id in manuales,
+            "notas": notas.get(n.id, []),
+        } for n in grafo.nodos],
+        "relaciones": [{
+            "id": r.id,
+            "origen": r.origen_id,
+            "destino": r.destino_id,
+            "tipo": r.tipo,
+            "etiqueta": r.etiqueta,
+            "bidireccional": r.bidireccional,
+            "frase": r.frase_completa,
+            "matiz": r.matiz,
+            "confianza": r.confianza_extraccion,
+            "manual": r.es_investigador,
+        } for r in grafo.relaciones if {r.origen_id, r.destino_id} <= presentes],
+        # Un bucle que pierde un concepto oculto deja de ser ese bucle: se omite.
+        "bucles": [{
+            "id": b.id,
+            "conceptos": b.nodo_ids,
+            "tipo": b.tipo,
+            "descripcion": b.descripcion,
+        } for b in grafo.bucles if set(b.nodo_ids) <= presentes],
+    }

@@ -30,6 +30,34 @@ flowchart TD
 5. `grafo.allium` para la estructura final persistente.
 6. `recorrido.allium` para entender bajo que criterios nace cada arista y que es un recorrido sobre el grafo.
 7. `surfaces.allium` para los contratos con los actores (investigador y LLM).
+8. `exportacion.allium` para el formato de archivo `.lg`, que leen otros programas.
+
+## El archivo `.lg`
+
+«Exportar grafo (.lg)» descarga un JSON en UTF-8. Un lector lo reconoce por
+`formato` y `version`, no por la extensión. Ejemplo mínimo:
+
+```json
+{
+  "formato": "lectografo", "version": 1,
+  "exportado_en": "2026-12-14T23:30:00+00:00",
+  "slug": "lectura", "titulo": "Lectura",
+  "fuente": { "titulo": "Lectura", "autores": ["…"], "anio": 1999, "editorial": null, "url": null },
+  "conceptos": [
+    { "id": "c_001", "label": "Uno", "tipo": "primitivo", "descripcion": "…", "cita": "…",
+      "ubicacion": null, "sinonimos": [], "menciones": 1, "confianza": 0.9, "manual": false,
+      "notas": [{ "texto": "…", "autor": "…", "fecha": "2026-12-01T12:00:00" }] }
+  ],
+  "relaciones": [
+    { "id": "r_001", "origen": "c_001", "destino": "c_002", "tipo": "fundamenta",
+      "etiqueta": "…", "bidireccional": false, "frase": "…", "matiz": null,
+      "confianza": 0.8, "manual": false }
+  ],
+  "bucles": [
+    { "id": "b_001", "conceptos": ["c_001", "c_002"], "tipo": "fundamental", "descripcion": "…" }
+  ]
+}
+```
 
 ## Ciclo de vida objetivo
 
