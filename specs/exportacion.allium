@@ -13,6 +13,7 @@
 --   - Exportar una biblioteca completa (ver multiusuario.allium)
 --
 -- IMPLEMENTADO: src/persistencia/grafo.py: exportar_lg
+-- Esquema: static/esquemas/lectografo-lg-v1.schema.json
 -- Ejemplo del JSON: specs/README.md, "El archivo .lg".
 
 use "./transcripcion.allium" as transcripcion
@@ -25,13 +26,30 @@ contract FormatoLg {
     exportar: (texto: transcripcion/Transcripcion) -> String
 
     @invariant SeIdentificaPorDentro
-        -- El archivo declara formato "lectografo" y un numero de version. La
-        -- extension .lg la usan tambien otros programas: no basta para
-        -- reconocerlo.
+        -- El archivo declara formato "lectografo" y un numero de version. Se
+        -- entrega como application/vnd.lectografo.graph+json, pero ni ese tipo
+        -- ni la extension .lg, que usan tambien otros programas, bastan para
+        -- reconocerlo: quien lee comprueba formato y version.
+
+    @invariant CumpleSuEsquema
+        -- Todo archivo exportado valida contra el JSON Schema publico que
+        -- nombra en "$schema". Quien lee usa una copia propia del esquema de
+        -- la version declarada; nunca descarga el que el archivo le indique.
+        -- Estado real: src/models/lg.py es la unica fuente del esquema y
+        -- valida cada exportacion.
+
+    @invariant TamanoAcotado
+        -- El esquema fija maximos de conceptos, relaciones, bucles, glosas y
+        -- longitudes, y rangos numericos; el archivo completo no supera 20 MB.
+        -- Un grafo que no cabe no se exporta truncado: se rechaza diciendo que
+        -- campo excede el limite. Quien lee comprueba el peso antes de
+        -- interpretar el archivo.
 
     @invariant VersionSubeSiRompe
-        -- Agregar un campo no cambia la version; quien lee ignora los campos
-        -- que no conoce. Quitar, renombrar o reinterpretar un campo la sube.
+        -- Agregar un campo opcional no cambia la version; quien lee ignora los
+        -- campos que no conoce. La suben: agregar un campo obligatorio, volver
+        -- obligatorio uno opcional, quitar, renombrar o reinterpretar un campo,
+        -- y ampliar un limite, porque un lector anterior rechazaria el archivo.
 
     @invariant EsElGrafoVigente
         -- Se exporta lo que se ve en el mapa: con las ediciones, las fusiones
@@ -40,13 +58,29 @@ contract FormatoLg {
 
     @invariant ReferenciasCompletas
         -- Toda relacion y todo bucle nombran solo conceptos presentes en el
-        -- mismo archivo. Un bucle que incluye un concepto oculto se omite
+        -- mismo archivo, y los ids de conceptos no se repiten. JSON Schema no
+        -- puede expresarlo: quien lee lo comprueba aparte. Un bucle que incluye un concepto oculto se omite
         -- entero, porque sin el ya no es el mismo bucle.
 
     @invariant DistingueManoDeMaquina
         -- Cada concepto y cada relacion dice si se agrego a mano (manual) o lo
         -- propuso el LLM. Que alguien haya editado despues una propuesta del
         -- LLM no la vuelve manual.
+
+    @invariant ConservaTodosLosTipos
+        -- Cada concepto lleva la lista completa de sus tipos.
+
+    @invariant IdentidadEstable
+        -- grafo_id es el mismo en cada exportacion del grafo de un texto, la
+        -- haga quien la haga entre quienes lo comparten, y distinto entre
+        -- bibliotecas aunque el slug coincida. No revela la biblioteca. Es null
+        -- en el uso local sin biblioteca. Identifica al grafo, no su contenido:
+        -- para saber cual es mas reciente esta exportado_en.
+
+    @invariant ContenidoNoConfiable
+        -- Textos y direcciones vienen de personas, de un LLM o de un archivo
+        -- alterado. Quien lee los muestra como texto, nunca como HTML, y solo
+        -- convierte en enlace una url http o https.
 
     @invariant GlosasConAutoria
         -- Las glosas de cada concepto viajan con el nombre de quien las

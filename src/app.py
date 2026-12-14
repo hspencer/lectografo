@@ -12,9 +12,9 @@ import time
 from concurrent.futures import ThreadPoolExecutor
 
 from fastapi import BackgroundTasks, FastAPI, HTTPException
-from fastapi.responses import FileResponse, StreamingResponse
+from fastapi.responses import FileResponse, Response, StreamingResponse
 from fastapi.staticfiles import StaticFiles
-from pydantic import BaseModel, Field, field_validator
+from pydantic import BaseModel, Field, ValidationError, field_validator
 
 from src.config import settings
 from src import config_llm
@@ -29,6 +29,7 @@ from src.acceso_texto import (
     operacion_texto, operacion_actual, liberar_operacion, verificar_operacion,
 )
 from src.models.extraccion import ResultadoExtraccion
+from src.models.lg import MAX_BYTES_LG, MIME_LG
 from src.models.validacion import (
     AnotacionInvestigador,
     EstadoDecision,
@@ -1114,7 +1115,15 @@ def obtener_grafo(slug: str):
 def exportar_grafo(slug: str):
     """Grafo en formato .lg (ver specs/exportacion.allium)."""
     estado, _ = _cargar_o_crear(slug)
-    return exportar_lg(estado)
+    try:
+        contenido = exportar_lg(estado, biblioteca_actual.get()).model_dump_json(by_alias=True, indent=2).encode()
+    except ValidationError as exc:
+        error = exc.errors()[0]
+        campo = ".".join(str(p) for p in error["loc"])
+        raise HTTPException(422, f"El grafo excede los límites del formato .lg en «{campo}»: {error['msg']}")
+    if len(contenido) > MAX_BYTES_LG:
+        raise HTTPException(422, "El grafo supera los 20 MB que admite el formato .lg")
+    return Response(contenido, media_type=MIME_LG)
 
 
 @app.post("/api/grafo/{slug}/simplificar")

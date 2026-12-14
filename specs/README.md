@@ -35,18 +35,26 @@ flowchart TD
 ## El archivo `.lg`
 
 «Exportar grafo (.lg)» descarga un JSON en UTF-8. Un lector lo reconoce por
-`formato` y `version`, no por la extensión. Ejemplo mínimo:
+`formato` y `version`, no por la extensión ni por su tipo MIME
+(`application/vnd.lectografo.graph+json`). Los límites y los campos
+obligatorios están en el
+[JSON Schema](https://lectografo.web.app/esquemas/lectografo-lg-v1.schema.json),
+que se genera con `.venv/bin/python -m src.models.lg`. Ejemplo:
 
 ```json
 {
+  "$schema": "https://lectografo.web.app/esquemas/lectografo-lg-v1.schema.json",
   "formato": "lectografo", "version": 1,
+  "generador": { "nombre": "lectografo", "version": "lectografo-api-00030-abc" },
+  "grafo_id": "2f0c1f0e-6a51-5d0e-9a57-0d4f6a3a1b11",
   "exportado_en": "2026-12-14T23:30:00+00:00",
   "slug": "lectura", "titulo": "Lectura",
   "fuente": { "titulo": "Lectura", "autores": ["…"], "anio": 1999, "editorial": null, "url": null },
   "conceptos": [
-    { "id": "c_001", "label": "Uno", "tipo": "primitivo", "descripcion": "…", "cita": "…",
+    { "id": "c_001", "label": "Uno", "tipos": ["primitivo"], "descripcion": "…", "cita": "…",
       "ubicacion": null, "sinonimos": [], "menciones": 1, "confianza": 0.9, "manual": false,
-      "notas": [{ "texto": "…", "autor": "…", "fecha": "2026-12-01T12:00:00" }] }
+      "notas": [{ "texto": "…", "autor": "…", "fecha": "2026-12-01T12:00:00Z" }] },
+    { "id": "c_002", "label": "Dos", "tipos": ["derivado"], "manual": true }
   ],
   "relaciones": [
     { "id": "r_001", "origen": "c_001", "destino": "c_002", "tipo": "fundamenta",

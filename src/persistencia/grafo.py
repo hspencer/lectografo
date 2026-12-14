@@ -5,10 +5,13 @@ El archivo vive en data/grafos/{slug}_grafo.json.
 Implementa PersistenciaGrafo.guardar / PersistenciaGrafo.cargar
 definidos en specs/grafo.allium.
 """
+import os
 from datetime import datetime, timezone
 from pathlib import Path
+from uuid import NAMESPACE_URL, uuid5
 
 from src.models.grafo import Bucle, Grafo, Nodo, Relacion
+from src.models.lg import ArchivoLg
 from src.models.validacion import EstadoValidacion
 
 
@@ -208,12 +211,13 @@ def materializar_desde_validacion(estado: EstadoValidacion) -> Grafo:
 
 # ── Exportación .lg ───────────────────────────────────────────────────────────
 
-VERSION_LG = 1
+def _con_zona(fecha: datetime) -> datetime:
+    return fecha if fecha.tzinfo else fecha.replace(tzinfo=timezone.utc)
 
 
-def exportar_lg(estado: EstadoValidacion) -> dict:
-    """Contenido de un archivo .lg. El contrato vive en specs/exportacion.allium:
-    cualquier cambio incompatible sube VERSION_LG."""
+def exportar_lg(estado: EstadoValidacion, biblioteca: str | None = None) -> ArchivoLg:
+    """Contenido de un archivo .lg (contrato: specs/exportacion.allium).
+    Lanza ValidationError si el grafo excede los límites del formato."""
     grafo = materializar_desde_validacion(estado)
     presentes = {n.id for n in grafo.nodos}
 
@@ -222,14 +226,20 @@ def exportar_lg(estado: EstadoValidacion) -> dict:
     for a in estado.anotaciones:
         destino = _resolver_fusion(a.objeto_anotado, estado.conceptos_fusionados)
         notas.setdefault(destino, []).append(
-            {"texto": a.nota, "autor": a.autor_nombre, "fecha": a.creada_en.isoformat()})
+            {"texto": a.nota, "autor": a.autor_nombre, "fecha": _con_zona(a.creada_en)})
 
     manuales = {c["id"] for c in estado.conceptos_investigador}
     meta = estado.metadatos
-    return {
+    return ArchivoLg.model_validate({
         "formato": "lectografo",
-        "version": VERSION_LG,
-        "exportado_en": datetime.now(timezone.utc).isoformat(timespec="seconds"),
+        "version": 1,
+        # Cloud Run nombra cada despliegue; fuera de ahí no hay versión que citar.
+        "generador": {"nombre": "lectografo", "version": os.environ.get("K_REVISION", "local")},
+        # El slug se repite entre bibliotecas. Sin biblioteca (uso local) no hay
+        # con qué distinguirlo, y se declara null en vez de un id que colisione.
+        "grafo_id": str(uuid5(NAMESPACE_URL, f"https://lectografo.web.app/{biblioteca}/{estado.slug}"))
+                    if biblioteca else None,
+        "exportado_en": datetime.now(timezone.utc).replace(microsecond=0),
         "slug": estado.slug,
         "titulo": estado.titulo,
         "fuente": {
@@ -242,7 +252,7 @@ def exportar_lg(estado: EstadoValidacion) -> dict:
         "conceptos": [{
             "id": n.id,
             "label": n.label,
-            "tipo": n.tipos[0],
+            "tipos": n.tipos,
             "descripcion": n.descripcion_corta,
             "cita": n.cita_directa,
             "ubicacion": n.contexto_primera_aparicion,
@@ -271,4 +281,4 @@ def exportar_lg(estado: EstadoValidacion) -> dict:
             "tipo": b.tipo,
             "descripcion": b.descripcion,
         } for b in grafo.bucles if set(b.nodo_ids) <= presentes],
-    }
+    })

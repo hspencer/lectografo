@@ -554,8 +554,9 @@ async function eliminarDeMiBiblioteca(slug, titulo) {
 
 async function exportarGrafo(slug) {
   try {
-    const grafo = await apiFetch(`/api/grafo/${encodeURIComponent(slug)}/exportar`);
-    const url = URL.createObjectURL(new Blob([JSON.stringify(grafo, null, 2)], { type: "application/json" }));
+    // El blob hereda el tipo MIME de la respuesta: application/vnd.lectografo.graph+json
+    const r = await apiFetch(`/api/grafo/${encodeURIComponent(slug)}/exportar`, {}, true);
+    const url = URL.createObjectURL(await r.blob());
     const a = Object.assign(document.createElement("a"), { href: url, download: `${slug}.lg` });
     a.click();
     URL.revokeObjectURL(url);

@@ -1,0 +1,436 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://lectografo.web.app/esquemas/lectografo-lg-v1.schema.json",
+  "$defs": {
+    "BucleLg": {
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "conceptos": {
+          "items": {
+            "maxLength": 200,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 1000,
+          "minItems": 2,
+          "title": "Conceptos",
+          "type": "array"
+        },
+        "tipo": {
+          "maxLength": 1000,
+          "title": "Tipo",
+          "type": "string"
+        },
+        "descripcion": {
+          "default": "",
+          "maxLength": 20000,
+          "title": "Descripcion",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "conceptos",
+        "tipo"
+      ],
+      "title": "BucleLg",
+      "type": "object"
+    },
+    "ConceptoLg": {
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "label": {
+          "maxLength": 1000,
+          "title": "Label",
+          "type": "string"
+        },
+        "tipos": {
+          "items": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "maxItems": 20,
+          "title": "Tipos",
+          "type": "array"
+        },
+        "descripcion": {
+          "default": "",
+          "maxLength": 20000,
+          "title": "Descripcion",
+          "type": "string"
+        },
+        "cita": {
+          "default": "",
+          "maxLength": 20000,
+          "title": "Cita",
+          "type": "string"
+        },
+        "ubicacion": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Ubicacion"
+        },
+        "sinonimos": {
+          "items": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "maxItems": 500,
+          "title": "Sinonimos",
+          "type": "array"
+        },
+        "menciones": {
+          "default": 1,
+          "maximum": 1000000,
+          "minimum": 1,
+          "title": "Menciones",
+          "type": "integer"
+        },
+        "confianza": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confianza",
+          "type": "number"
+        },
+        "manual": {
+          "title": "Manual",
+          "type": "boolean"
+        },
+        "notas": {
+          "items": {
+            "$ref": "#/$defs/NotaLg"
+          },
+          "maxItems": 1000,
+          "title": "Notas",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "label",
+        "tipos",
+        "manual"
+      ],
+      "title": "ConceptoLg",
+      "type": "object"
+    },
+    "FuenteLg": {
+      "properties": {
+        "titulo": {
+          "maxLength": 1000,
+          "title": "Titulo",
+          "type": "string"
+        },
+        "autores": {
+          "items": {
+            "maxLength": 1000,
+            "type": "string"
+          },
+          "maxItems": 200,
+          "title": "Autores",
+          "type": "array"
+        },
+        "anio": {
+          "anyOf": [
+            {
+              "maximum": 10000,
+              "minimum": -10000,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Anio"
+        },
+        "editorial": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Editorial"
+        },
+        "url": {
+          "anyOf": [
+            {
+              "maxLength": 4000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Url"
+        }
+      },
+      "required": [
+        "titulo"
+      ],
+      "title": "FuenteLg",
+      "type": "object"
+    },
+    "GeneradorLg": {
+      "properties": {
+        "nombre": {
+          "maxLength": 1000,
+          "title": "Nombre",
+          "type": "string"
+        },
+        "version": {
+          "maxLength": 1000,
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "nombre",
+        "version"
+      ],
+      "title": "GeneradorLg",
+      "type": "object"
+    },
+    "NotaLg": {
+      "properties": {
+        "texto": {
+          "maxLength": 20000,
+          "title": "Texto",
+          "type": "string"
+        },
+        "autor": {
+          "anyOf": [
+            {
+              "maxLength": 1000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Autor"
+        },
+        "fecha": {
+          "anyOf": [
+            {
+              "format": "date-time",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Fecha"
+        }
+      },
+      "required": [
+        "texto"
+      ],
+      "title": "NotaLg",
+      "type": "object"
+    },
+    "RelacionLg": {
+      "properties": {
+        "id": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Id",
+          "type": "string"
+        },
+        "origen": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Origen",
+          "type": "string"
+        },
+        "destino": {
+          "maxLength": 200,
+          "minLength": 1,
+          "title": "Destino",
+          "type": "string"
+        },
+        "tipo": {
+          "maxLength": 1000,
+          "title": "Tipo",
+          "type": "string"
+        },
+        "etiqueta": {
+          "maxLength": 1000,
+          "title": "Etiqueta",
+          "type": "string"
+        },
+        "bidireccional": {
+          "title": "Bidireccional",
+          "type": "boolean"
+        },
+        "frase": {
+          "default": "",
+          "maxLength": 20000,
+          "title": "Frase",
+          "type": "string"
+        },
+        "matiz": {
+          "anyOf": [
+            {
+              "maxLength": 20000,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Matiz"
+        },
+        "confianza": {
+          "default": 1.0,
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Confianza",
+          "type": "number"
+        },
+        "manual": {
+          "title": "Manual",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "id",
+        "origen",
+        "destino",
+        "tipo",
+        "etiqueta",
+        "bidireccional",
+        "manual"
+      ],
+      "title": "RelacionLg",
+      "type": "object"
+    }
+  },
+  "description": "Grafo conceptual de un texto, exportado por Lectógrafo.",
+  "properties": {
+    "$schema": {
+      "const": "https://lectografo.web.app/esquemas/lectografo-lg-v1.schema.json",
+      "default": "https://lectografo.web.app/esquemas/lectografo-lg-v1.schema.json",
+      "title": "$Schema",
+      "type": "string"
+    },
+    "formato": {
+      "const": "lectografo",
+      "title": "Formato",
+      "type": "string"
+    },
+    "version": {
+      "const": 1,
+      "title": "Version",
+      "type": "integer"
+    },
+    "generador": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/GeneradorLg"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "grafo_id": {
+      "anyOf": [
+        {
+          "maxLength": 200,
+          "minLength": 1,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Grafo Id"
+    },
+    "exportado_en": {
+      "format": "date-time",
+      "title": "Exportado En",
+      "type": "string"
+    },
+    "slug": {
+      "maxLength": 1000,
+      "title": "Slug",
+      "type": "string"
+    },
+    "titulo": {
+      "maxLength": 1000,
+      "title": "Titulo",
+      "type": "string"
+    },
+    "fuente": {
+      "$ref": "#/$defs/FuenteLg"
+    },
+    "conceptos": {
+      "items": {
+        "$ref": "#/$defs/ConceptoLg"
+      },
+      "maxItems": 5000,
+      "title": "Conceptos",
+      "type": "array"
+    },
+    "relaciones": {
+      "items": {
+        "$ref": "#/$defs/RelacionLg"
+      },
+      "maxItems": 20000,
+      "title": "Relaciones",
+      "type": "array"
+    },
+    "bucles": {
+      "items": {
+        "$ref": "#/$defs/BucleLg"
+      },
+      "maxItems": 1000,
+      "title": "Bucles",
+      "type": "array"
+    }
+  },
+  "required": [
+    "formato",
+    "version",
+    "exportado_en",
+    "slug",
+    "titulo",
+    "fuente",
+    "conceptos",
+    "relaciones",
+    "bucles"
+  ],
+  "title": "Archivo .lg de Lectógrafo, versión 1",
+  "type": "object"
+}
