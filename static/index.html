@@ -51,16 +51,6 @@
     </nav>
 
     <div id="topbar-right">
-      <input id="import-file-input" type="file" accept=".md,.markdown,.txt" hidden>
-      <button id="btn-importar" class="btn btn-neutro small btn-icon" hidden title="Importar texto (Markdown o TXT)" aria-label="Importar texto">
-        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="14" height="14"
-             fill="none" stroke="currentColor" stroke-width="2"
-             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
-          <polyline points="7 10 12 15 17 10"/>
-          <line x1="12" y1="15" x2="12" y2="3"/>
-        </svg>
-      </button>
       <button id="tarea-ia-indicador" class="btn btn-neutro small" hidden title="Ver progreso de la tarea en curso">
         <span class="rec-log-dot"></span>
         <span id="tarea-ia-indicador-texto">Procesando…</span>
@@ -131,6 +121,13 @@
   <!-- ══════════════════════════════════════════════════════════════ -->
   <div id="vista-biblioteca" hidden>
     <div id="biblioteca-grid"></div>
+    <input id="import-file-input" type="file" accept=".md,.markdown,.txt" hidden>
+    <button id="btn-importar" hidden data-i18n-title="biblioteca.importar" title="Importar texto (Markdown o TXT)" aria-label="Importar texto (Markdown o TXT)">
+      <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="22" height="22"
+           fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+        <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+      </svg>
+    </button>
   </div>
 
   <!-- ══════════════════════════════════════════════════════════════ -->

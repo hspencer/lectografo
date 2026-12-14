@@ -831,6 +831,20 @@ tbody tr:hover td { background: var(--sn-sunk); }
   break-inside: avoid;          /* una tarjeta no se corta entre columnas */
   margin-bottom: var(--sn-s-3);
 }
+/* inline-flex: las cajas en línea son indivisibles, así el menú ⋮ que desborda
+   la tarjeta no se parte y continúa en la columna siguiente. */
+#biblioteca-grid > .bib-card { display: inline-flex; width: 100%; vertical-align: top; }
+
+/* Importar texto: flota sobre la biblioteca, bajo los menús abiertos (11) */
+#btn-importar {
+  position: fixed; right: var(--sn-s-6); bottom: var(--sn-s-6); z-index: 10;
+  display: flex; align-items: center; justify-content: center;
+  width: 48px; height: 48px; padding: 0;
+  border: none; border-radius: 50%; cursor: pointer;
+  background: var(--sn-nova); color: var(--sn-paper); box-shadow: var(--sn-lift);
+}
+#btn-importar:hover { filter: brightness(1.1); }
+#btn-importar:focus-visible { outline: 2px solid var(--sn-ink); outline-offset: 2px; }
 
 .bib-card-sin-procesar { opacity: .82; }
 .bib-card-sin-procesar:hover { border-color: var(--sn-hairline) !important; box-shadow: var(--sn-lift-paper) !important; transform: none !important; }
@@ -1002,6 +1016,9 @@ tbody tr:hover td { background: var(--sn-sunk); }
   box-shadow: var(--sn-lift);
   transform: translateY(-2px);
 }
+/* transform/opacity encierran el menú en el contexto de apilamiento de su
+   tarjeta: hay que elevar la tarjeta entera para que las siguientes no lo tapen. */
+.bib-card:has(.menu-acciones-drop:not([hidden])) { z-index: 11; opacity: 1; }
 .bib-card-click,
 .bib-card-inner {
   padding: var(--sn-s-4); flex: 1;

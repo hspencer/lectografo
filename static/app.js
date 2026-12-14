@@ -314,10 +314,11 @@ function renderBiblioteca(exts) {
   });
 
   if (!exts.length) {
+    const t = window.lectografoT || (k => k);
     grid.innerHTML = `<div class="bib-vacia">
       <div class="bib-vacia-icono">☁</div>
-      <p>No hay textos disponibles.</p>
-      <p class="muted">Añade archivos <code>.txt</code> a la carpeta <code>transcripts/</code>.</p>
+      <p>${esc(t("biblioteca.vacia"))}</p>
+      <p class="muted">${esc(t("biblioteca.vacia.ayuda"))}</p>
     </div>`;
     return;
   }
